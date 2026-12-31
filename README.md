@@ -1,2 +1,41 @@
-# digitaler-fundortzettel
-Schlanke Sammlungsverwaltung für Micromounts: Stufen erfassen, „Habe ich das schon?“, Fotos, Fundortkarte, drehbare Kristallformen und Etiketten drucken für Mikrodöschen. Windows, C#/WinForms, komplett lokal, Daten als JSON.
+# Digitaler Fundortzettel
+
+Windows-Programm für eine Micromount-Sammlung, C# mit WinForms (.NET 9). Rein lokal, ohne Datenbankserver.
+
+## Starten
+
+`Fundortzettel.sln` in Visual Studio 2022 öffnen und F5 drücken. Beim ersten Start einen Ordner für die Sammlung wählen.
+
+## Sammlungsordner
+
+| Name | Inhalt |
+|---|---|
+| `fundortzettel.json` | alle Stufen, mit jedem Editor lesbar |
+| `fotos\` | Fotos als WebP, nach der Nummer benannt (`MM-0001.webp`, `MM-0001 b.webp`) |
+| `fotos\entfernt\` | aus Stufen entfernte Fotos; wird nie automatisch geleert |
+| `sicherungen\` | täglich die Fassung vor der ersten Änderung, die letzten zehn |
+
+Das Format ist dasselbe wie bei der HTML-Version. Was dieses Programm noch nicht kennt (Listen, Kartenpositionen), bleibt beim Speichern erhalten.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `Modelle` | Stufe und Sammlung, so wie sie in der JSON-Datei stehen |
+| `Logik` | Speichern, Fotos, Mineralnamen, Suche; ohne Oberfläche |
+| `Fenster` | Hauptfenster, Eingabe, Kristallformen; im Designer bearbeitbar |
+| `Karte` | Weltkarte als Webseite (JavaScript, MapLibre), Fundstellenverzeichnis aus Crystal journey |
+| `Daten` | Mineralliste (Wikidata, CC0) und Kristallformen; werden ins Programm eingebettet |
+| `..\Werkzeug\formen.js` | berechnet die Kristallformen aus Miller-Indizes, Aufruf mit Node: `node Werkzeug/formen.js` |
+
+Neues Feld für die Stufe: Eigenschaft in `Modelle\Stufe.cs`, Eingabefeld in `StufeFenster`, dort in `Fuelle`, `LeseFelder` und `GetEingabestand` ergänzen, in `Sammlungsspeicher.BringeInOrdnung` gegen null absichern.
+
+Tests: `dotnet test`. Fotos wandelt Magick.NET um (Apache-2.0).
+
+## Etiketten
+
+„Sammlung“ → „Etiketten drucken“. Voreingestellt sind 25 × 25 mm für Döschen mit 28 mm Außenmaß; das Probeblatt zeigt, welche Größe passt. Im Druckdialog die Skalierung auf 100 % stellen.
+
+## Quellen der Karte
+
+Kartenbild: OpenFreeMap, © OpenMapTiles, © OpenStreetMap-Mitwirkende. Zeichnung: MapLibre GL JS (BSD-3). Fundstellenverzeichnis: zusammengestellt von [Crystal journey](https://github.com/RaffaelSchaefer/mineralDB) aus Wikidata (CC0), GeoNames (CC BY 4.0) und OpenStreetMap (ODbL), hier gekürzt. Ländergrenzen ohne Netz: Natural Earth.
