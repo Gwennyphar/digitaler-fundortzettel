@@ -1,0 +1,60 @@
+:root {
+  --pergament: #f5f0e8; --papier: #fdfbf6; --tinte: #2c2416; --tinte-hell: #655741; --gold: #80600f; --linie: #d8c69c;
+  --kopf: #3a2e1a; --kopf-text: #f0e6d0; --gruen: #2d6a3f; --gruen-bg: #e5f2e9; --rot: #8a2323; --rot-bg: #f9e9e7; --gelb: #7a5500; --gelb-bg: #fbf0d6;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--pergament); color: var(--tinte); font: 16px/1.45 Georgia, "Times New Roman", serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--papier); border: 1px solid var(--linie); border-radius: 6px; padding: 7px 13px; min-height: 38px; }
+button:hover { border-color: var(--gold); }
+button.haupt { background: var(--gruen); border-color: var(--gruen); color: #fff; }
+button.gefahr { color: var(--rot); }
+button.link { background: none; border: 0; padding: 2px 4px; min-height: 0; color: var(--gold); text-decoration: underline; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+input, select, textarea { width: 100%; background: #fff; border: 1px solid var(--linie); border-radius: 6px; padding: 7px 10px; min-height: 38px; }
+input[type=checkbox] { width: 19px; height: 19px; min-height: 0; accent-color: var(--gruen); vertical-align: -4px; }
+textarea { resize: vertical; }
+h2 { font-size: 21px; margin: 0 0 6px; } h3 { font-size: 17px; margin: 0; }
+p { margin: 0 0 12px; max-width: 68ch; } .leise { color: var(--tinte-hell); font-size: 14.5px; }
+
+main { max-width: 1180px; margin: auto; padding: 18px 16px 90px; }
+
+.suchzeile { display: flex; gap: 10px; margin-bottom: 10px; } .suchzeile input { font-size: 18px; min-height: 46px; } .suchzeile button { white-space: nowrap; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.chip { border-radius: 18px; min-height: 34px; padding: 4px 13px; font-size: 15px; }
+.chip[aria-pressed=true] { background: var(--kopf); color: var(--kopf-text); border-color: var(--kopf); }
+
+
+.karte { background: var(--papier); border: 1px solid var(--linie); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.felder { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 11px 12px; }
+.felder > label, .felder > div { grid-column: span 12; } .felder label > span { display: block; font-size: 14px; color: var(--tinte-hell); margin-bottom: 2px; }
+@media (min-width: 640px) { .f3 { grid-column: span 3 !important; } .f4 { grid-column: span 4 !important; } .f6 { grid-column: span 6 !important; } .f9 { grid-column: span 9 !important; } }
+
+
+
+
+#meldung { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--kopf); color: var(--kopf-text); border-radius: 8px; padding: 10px 18px; z-index: 60; max-width: calc(100vw - 32px); display: flex; gap: 14px; align-items: center; }
+#meldung button { color: #ffe2a0; background: none; border: 0; text-decoration: underline; min-height: 0; padding: 0; }
+@media (max-width: 639px) {
+  .stufe { grid-template-columns: 26px 38px minmax(0, 1fr); } .stufe .bild { width: 38px; height: 38px; } .stufe .nr { grid-column: 3; grid-row: 1; } .stufe .text { grid-column: 3; } .stufe .aktion { grid-column: 3; }
+  .suchzeile { flex-direction: column; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); } nav button { padding: 8px 4px; border-radius: 6px; } #sicherung { padding: 4px 0; min-height: 0; }
+}
+@media print {
+  body { background: #fff; } header, #meldung, .kein-druck, dialog { display: none !important; } main { padding: 0; max-width: none; } .karte { border: 0; padding: 0; background: none; } #bogen { border: 0; padding: 0; overflow: visible; }
+  .etikett.voll { outline: .1mm dashed #999; } * { print-color-adjust: exact; }
+}
+
+.kartenseite { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; height: max(460px, calc(100vh - 250px)); } #kartenbild { border: 1px solid var(--linie); border-radius: 8px; overflow: hidden; background: #eef1ee; font-family: Arial, Helvetica, sans-serif; }
+#kartenleiste { overflow: auto; margin: 0; padding: 14px; } #kartenleiste h3 { margin: 4px 0 6px; overflow-wrap: anywhere; }
+.ortsliste { margin: 6px 0 14px; } .ortsliste button { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--linie); border-radius: 0; padding: 7px 2px; } .ortsliste button:hover { background: #fff; } .ortsliste span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ortsliste small { color: var(--tinte-hell); } .ortsliste .leer { opacity: .62; }
+.ortsliste .bild { flex: 0 0 38px; height: 38px; } .ortsliste .bild img { width: 38px; height: 38px; object-fit: cover; border-radius: 5px; display: block; } .fund { display: flex; align-items: center; gap: 8px; } .fund input { flex: none; }
+.maplibregl-map button { min-height: 0; } .buendel, .nadel { cursor: pointer; font: bold 14px Arial, Helvetica, sans-serif; color: #fff; padding: 0; background: var(--gruen); } .buendel { border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #2d6a3f66, 0 2px 6px #0005; } .buendel:hover, .nadel:hover { background: #1f4f2d; border-color: #fff; z-index: 2; }
+/* Nadel: Kreis mit Spitze; bei ungefaehrer Lage gestrichelt */
+.nadel { width: 32px; height: 40px; background: none !important; border: 0; } .nadel span { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 auto 8px; background: var(--gruen); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 5px #0006; position: relative; z-index: 1; } .nadel::before { content: ""; position: absolute; left: 50%; bottom: 0; border: 7px solid transparent; border-top: 12px solid var(--gruen); border-bottom: 0; transform: translateX(-50%); }
+.nadel.ungefaehr span { background: var(--gelb-bg); color: var(--gelb); border: 2px dashed var(--gelb); } .nadel.ungefaehr::before { border-top-color: var(--gelb); }
+@media (max-width: 859px) { .kartenseite { grid-template-columns: minmax(0, 1fr); height: auto; } #kartenbild { height: 58vh; min-height: 320px; } #kartenleiste { overflow: visible; } }
+@media (max-width: 639px) { nav { grid-template-columns: repeat(4, 1fr); } nav button { font-size: 14.5px; } }

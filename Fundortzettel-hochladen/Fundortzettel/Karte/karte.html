@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fundortkarte</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="karte.css">
+<link rel="stylesheet" href="fenster.css">
+</head>
+<body>
+<main>
+  <input id="suche" hidden>
+  <div class="suchzeile"><input id="karten-suche" type="search" autocomplete="off" placeholder="Mineral, Fundort, Tauschpartner …" aria-label="Karte durchsuchen"></div>
+  <div class="knoepfe" id="karten-filter"></div>
+  <div class="kartenseite"><div id="kartenbild"></div><div id="kartenleiste" class="karte"></div></div>
+  <p class="leise" id="kartenhinweis" aria-live="polite"></p>
+</main>
+<div id="meldung" role="status" hidden></div>
+<script src="maplibre-gl.js"></script>
+<script src="daten.js"></script>
+<script src="kern.js"></script>
+<script src="bruecke.js"></script>
+<script src="karte.js"></script>
+<script>Beginne();</script>
+</body>
+</html>
