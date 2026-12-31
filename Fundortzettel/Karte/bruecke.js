@@ -5,8 +5,8 @@
 var kern = ErzeugeKern(MINERALE);
 var daten = kern.ErzeugeLeereDaten();
 var suchtexte = new Map();
-var aktuellerFilter = "alle", sichtbareAnzahl = 0, aktuelleSeite = "karte";
-var FILTER = [["alle", "Alle"], ["abzugeben", "Abzugeben"], ["unsicher", "Unsicher"], ["weg", "Weggegeben"]];
+var aktuellerFilter = "sammlung", sichtbareAnzahl = 0, aktuelleSeite = "karte";
+var FILTER = [["sammlung", "Sammlung"], ["abzugeben", "Abzugeben"], ["unsicher", "Unsicher"], ["weg", "Weggegeben"], ["alles", "Alles"]];
 
 function El(id) { return document.getElementById(id); }
 function Esc(text) { return String(text).replace(/[&<>"']/g, function(z) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]; }); }
@@ -40,8 +40,9 @@ function FiltereStufen() {
   var woerter = kern.Klein(El("suche").value).split(" ").filter(Boolean);
 
   return daten.stufen.filter(function(s) {
+    if (aktuellerFilter === "sammlung" && !s.anzahl) return false;
     if (aktuellerFilter === "abzugeben" && !s.abzugeben) return false;
-    if (aktuellerFilter === "unsicher" && !s.minerale.some(function(m) { return m.unsicher; })) return false;
+    if (aktuellerFilter === "unsicher" && (!s.anzahl || !s.minerale.some(function(m) { return m.unsicher; }))) return false;
     if (aktuellerFilter === "weg" && s.anzahl && !s.abgaben.length) return false;
 
     var text = suchtexte.get(s.id);

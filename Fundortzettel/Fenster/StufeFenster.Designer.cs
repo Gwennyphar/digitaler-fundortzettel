@@ -326,7 +326,6 @@ partial class StufeFenster {
         // fotoleiste
         //
         fotoleiste.AutoScroll = true;
-        fotoleiste.BackColor = SystemColors.Window;
         fotoleiste.Dock = DockStyle.Fill;
         fotoleiste.TabIndex = 14;
         fotoleiste.Name = "fotoleiste";
@@ -366,7 +365,7 @@ partial class StufeFenster {
         //
         lblMeldung.Anchor = AnchorStyles.Left;
         lblMeldung.AutoSize = true;
-        lblMeldung.ForeColor = Color.DarkGreen;
+        lblMeldung.ForeColor = Color.FromArgb(24, 128, 84);
         lblMeldung.Name = "lblMeldung";
         //
         // StufeFenster

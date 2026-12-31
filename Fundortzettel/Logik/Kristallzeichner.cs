@@ -41,8 +41,8 @@ public class Kristallzeichner {
         }
 
         var staerke = Math.Max(1f, Math.Min(feld.Width, feld.Height) / 130f);
-        using var vorn = new Pen(Color.FromArgb(44, 36, 22), staerke * 1.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-        using var hinten = new Pen(Color.FromArgb(150, 44, 36, 22), staerke * 0.8f) { DashPattern = [4, 3] };
+        using var vorn = new Pen(Color.FromArgb(28, 38, 51), staerke * 1.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+        using var hinten = new Pen(Color.FromArgb(140, 28, 38, 51), staerke * 0.8f) { DashPattern = [4, 3] };
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         // Erst alle verdeckten Stücke, darüber die sichtbaren
@@ -54,10 +54,10 @@ public class Kristallzeichner {
     }
 
     /// <summary>Kleines Bild für die Auswahlliste, in der gewohnten Ansicht.</summary>
-    public static Bitmap ErzeugeSymbol(Tracht tracht, int groesse) {
+    public static Bitmap ErzeugeSymbol(Tracht tracht, int groesse, Color hintergrund) {
         var bild = new Bitmap(groesse, groesse);
         using var g = Graphics.FromImage(bild);
-        g.Clear(Color.White);
+        g.Clear(hintergrund);
         new Kristallzeichner(tracht).Zeichne(g, new Rectangle(0, 0, groesse, groesse), tracht.Drehung, tracht.Neigung, true);
         return bild;
     }
@@ -116,7 +116,7 @@ public class Kristallzeichner {
             }
 
             var hell = (int)(250 - (1 - Math.Max(0, Vector3.Dot(n, licht))) * 62);
-            var farbe = Color.FromArgb(hell, hell - 3, hell - 9).ToArgb();
+            var farbe = Color.FromArgb(hell - 14, hell - 5, hell).ToArgb();
             var punkte = ecken[f].Select(p => new Vector2(mitte.X - feld.X + p.X * massstab, mitte.Y - feld.Y + p.Y * massstab)).ToArray();
             var abstand = Vector3.Dot(n, ecken[f][0]);
 

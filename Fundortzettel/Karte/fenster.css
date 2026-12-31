@@ -1,6 +1,11 @@
 /* Anpassung an das Programmfenster: Schrift wie in Windows, Karte füllt den Platz */
+:root {
+  --pergament: #f3f5f9; --papier: #ffffff; --tinte: #1c2633; --tinte-hell: #586678; --gold: #2b548e; --linie: #d3dbe6;
+  --kopf: #163562; --kopf-text: #f0f5fc; --gruen: #188054; --gelb: #8a5a00; --gelb-bg: #fff4d6;
+}
+
 html, body { height: 100%; }
-body { font: 15px/1.4 "Segoe UI", sans-serif; background: #f0f0f0; overflow: hidden; }
+body { font: 15px/1.4 "Segoe UI", sans-serif; background: var(--pergament); overflow: hidden; }
 main { max-width: none; height: 100%; padding: 10px; display: flex; flex-direction: column; }
 .kartenseite { flex: 1; min-height: 0; height: auto; }
 #kartenhinweis { margin: 4px 0 0; }

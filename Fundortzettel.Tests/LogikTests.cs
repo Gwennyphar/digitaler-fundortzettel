@@ -48,7 +48,7 @@ public class LogikTests {
         var suche = new Stufensuche(verzeichnis);
         List<Stufe> stufen = [Neu("MM-9", "Kalkspat", "Freiberg"), Neu("MM-10", "Calcit", "Freiberg"), Neu("MM-11", "Quarz?", "Binntal")];
 
-        CollectionAssert.AreEqual(new[] { "MM-10", "MM-9" }, suche.Finde(stufen, "calcit freib", Stufenfilter.Alle).Select(s => s.Nr).ToArray());
+        CollectionAssert.AreEqual(new[] { "MM-10", "MM-9" }, suche.Finde(stufen, "calcit freib", Stufenfilter.Sammlung).Select(s => s.Nr).ToArray());
         Assert.AreEqual(2, suche.Finde(stufen, "", Stufenfilter.Doppelt).Count);
         Assert.AreEqual("MM-11", suche.Finde(stufen, "", Stufenfilter.Unsicher).Single().Nr);
         Assert.AreEqual("Hast du: Kalkspat (Calcit) von 1 Fundort.", suche.GetAuskunft(stufen, "Kalkspat"));
@@ -59,6 +59,8 @@ public class LogikTests {
         // Anzahl 0 heißt weggegeben, der Eintrag bleibt auffindbar
         stufen[2].Anzahl = 0;
         Assert.AreEqual("MM-11", suche.Finde(stufen, "", Stufenfilter.Weggegeben).Single().Nr);
+        Assert.AreEqual(2, suche.Finde(stufen, "", Stufenfilter.Sammlung).Count);
+        Assert.AreEqual(3, suche.Finde(stufen, "", Stufenfilter.Alles).Count);
         Assert.AreEqual("Quarz hattest du, hast es aber weggegeben.", suche.GetAuskunft(stufen, "Quarz"));
     }
 
@@ -248,7 +250,7 @@ public class LogikTests {
         speicher.Sammlung.Stufen.AddRange(Enumerable.Range(0, 10000).Select(n => Neu("T-" + n, n % 2 == 0 ? "Quarz, Calcit" : "Titanit", "Grube " + n % 400)));
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         var suche = new Stufensuche(verzeichnis);
-        suche.Finde(speicher.Sammlung.Stufen, "quarz 77", Stufenfilter.Alle);
+        suche.Finde(speicher.Sammlung.Stufen, "quarz 77", Stufenfilter.Sammlung);
         var suchzeit = uhr.ElapsedMilliseconds;
         speicher.Speichere();
         Console.WriteLine($"Suche {suchzeit} ms, Speichern {uhr.ElapsedMilliseconds - suchzeit} ms");

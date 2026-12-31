@@ -38,18 +38,16 @@ partial class HauptFenster {
         lblAuskunft = new Label();
         teiler = new SplitContainer();
         gitter = new DataGridView();
+        spalteBild = new DataGridViewImageColumn();
         spalteNr = new DataGridViewTextBoxColumn();
         spalteMineral = new DataGridViewTextBoxColumn();
         spalteBegleiter = new DataGridViewTextBoxColumn();
         spalteFundort = new DataGridViewTextBoxColumn();
-        spalteAnzahl = new DataGridViewTextBoxColumn();
-        spalteAbzugeben = new DataGridViewTextBoxColumn();
-        spalteFotos = new DataGridViewTextBoxColumn();
         vorschau = new TableLayoutPanel();
         bildFoto = new PictureBox();
         lblFoto = new Label();
         btnFotoWeiter = new Button();
-        txtDetails = new TextBox();
+        zettel = new ZettelAnsicht();
         kristallleiste = new FlowLayoutPanel();
         hinweise = new ToolTip(components);
         fusszeile = new StatusStrip();
@@ -259,12 +257,23 @@ partial class HauptFenster {
         gitter.VirtualMode = true;
         gitter.Name = "gitter";
         gitter.RowTemplate.Height = 28;
-        gitter.Columns.AddRange(new DataGridViewColumn[] { spalteNr, spalteMineral, spalteBegleiter, spalteFundort, spalteAnzahl, spalteAbzugeben, spalteFotos });
+        gitter.Columns.AddRange(new DataGridViewColumn[] { spalteBild, spalteNr, spalteMineral, spalteBegleiter, spalteFundort });
         gitter.CellValueNeeded += Gitter_CellValueNeeded;
         gitter.CellFormatting += Gitter_CellFormatting;
         gitter.CellDoubleClick += Gitter_CellDoubleClick;
         gitter.CurrentCellChanged += Gitter_CurrentCellChanged;
         gitter.KeyDown += Gitter_KeyDown;
+        //
+        // spalteBild
+        //
+        spalteBild.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+        spalteBild.DefaultCellStyle.NullValue = null;
+        spalteBild.HeaderText = "";
+        spalteBild.ImageLayout = DataGridViewImageCellLayout.Normal;
+        spalteBild.Name = "spalteBild";
+        spalteBild.ReadOnly = true;
+        spalteBild.Resizable = DataGridViewTriState.False;
+        spalteBild.Width = 56;
         //
         // spalteNr
         //
@@ -302,36 +311,8 @@ partial class HauptFenster {
         spalteFundort.FillWeight = 50F;
         spalteFundort.Name = "spalteFundort";
         //
-        // spalteAnzahl
-        //
-        spalteAnzahl.HeaderText = "Stück";
-        spalteAnzahl.ReadOnly = true;
-        spalteAnzahl.SortMode = DataGridViewColumnSortMode.NotSortable;
-        spalteAnzahl.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
-        spalteAnzahl.Width = 55;
-        spalteAnzahl.Name = "spalteAnzahl";
-        //
-        // spalteAbzugeben
-        //
-        spalteAbzugeben.HeaderText = "Abzugeben";
-        spalteAbzugeben.ReadOnly = true;
-        spalteAbzugeben.SortMode = DataGridViewColumnSortMode.NotSortable;
-        spalteAbzugeben.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
-        spalteAbzugeben.Width = 85;
-        spalteAbzugeben.Name = "spalteAbzugeben";
-        //
-        // spalteFotos
-        //
-        spalteFotos.HeaderText = "Fotos";
-        spalteFotos.ReadOnly = true;
-        spalteFotos.SortMode = DataGridViewColumnSortMode.NotSortable;
-        spalteFotos.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
-        spalteFotos.Width = 55;
-        spalteFotos.Name = "spalteFotos";
-        //
         // vorschau
         //
-        vorschau.BackColor = SystemColors.Window;
         vorschau.ColumnCount = 2;
         vorschau.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         vorschau.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -339,7 +320,7 @@ partial class HauptFenster {
         vorschau.Controls.Add(lblFoto, 0, 1);
         vorschau.Controls.Add(btnFotoWeiter, 1, 1);
         vorschau.Controls.Add(kristallleiste, 0, 2);
-        vorschau.Controls.Add(txtDetails, 0, 3);
+        vorschau.Controls.Add(zettel, 0, 3);
         vorschau.Dock = DockStyle.Fill;
         vorschau.Name = "vorschau";
         vorschau.Padding = new Padding(6);
@@ -350,7 +331,7 @@ partial class HauptFenster {
         vorschau.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
         vorschau.SetColumnSpan(bildFoto, 2);
         vorschau.SetColumnSpan(kristallleiste, 2);
-        vorschau.SetColumnSpan(txtDetails, 2);
+        vorschau.SetColumnSpan(zettel, 2);
         //
         // bildFoto
         //
@@ -385,16 +366,11 @@ partial class HauptFenster {
         kristallleiste.Name = "kristallleiste";
         kristallleiste.Visible = false;
         //
-        // txtDetails
+        // zettel
         //
-        txtDetails.BackColor = SystemColors.Window;
-        txtDetails.BorderStyle = BorderStyle.None;
-        txtDetails.Dock = DockStyle.Fill;
-        txtDetails.Multiline = true;
-        txtDetails.ReadOnly = true;
-        txtDetails.ScrollBars = ScrollBars.Vertical;
-        txtDetails.TabIndex = 1;
-        txtDetails.Name = "txtDetails";
+        zettel.Dock = DockStyle.Fill;
+        zettel.Name = "zettel";
+        zettel.TabIndex = 1;
         //
         // fusszeile
         //
@@ -459,18 +435,16 @@ partial class HauptFenster {
     private Label lblAuskunft;
     private SplitContainer teiler;
     private DataGridView gitter;
+    private DataGridViewImageColumn spalteBild;
     private DataGridViewTextBoxColumn spalteNr;
     private DataGridViewTextBoxColumn spalteMineral;
     private DataGridViewTextBoxColumn spalteBegleiter;
     private DataGridViewTextBoxColumn spalteFundort;
-    private DataGridViewTextBoxColumn spalteAnzahl;
-    private DataGridViewTextBoxColumn spalteAbzugeben;
-    private DataGridViewTextBoxColumn spalteFotos;
     private TableLayoutPanel vorschau;
     private PictureBox bildFoto;
     private Label lblFoto;
     private Button btnFotoWeiter;
-    private TextBox txtDetails;
+    private ZettelAnsicht zettel;
     private FlowLayoutPanel kristallleiste;
     private ToolTip hinweise;
     private StatusStrip fusszeile;

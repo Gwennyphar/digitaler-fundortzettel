@@ -2,8 +2,8 @@ using Fundortzettel.Modelle;
 
 namespace Fundortzettel.Logik;
 
-/// <summary>Auswahl neben dem Suchfeld.</summary>
-public enum Stufenfilter { Alle, Abzugeben, Doppelt, Unsicher, Weggegeben }
+/// <summary>Auswahl neben dem Suchfeld. „Sammlung“ zeigt nur, was noch da ist; „Alles“ auch Weggegebenes.</summary>
+public enum Stufenfilter { Sammlung, Abzugeben, Doppelt, Unsicher, Weggegeben, Alles }
 
 /// <summary>Sucht in der Sammlung, Mineralnamen auch über ihre Synonyme.</summary>
 public class Stufensuche(Mineralverzeichnis verzeichnis) {
@@ -18,9 +18,10 @@ public class Stufensuche(Mineralverzeichnis verzeichnis) {
         var doppelte = filter == Stufenfilter.Doppelt ? GetDoppelte(stufen) : [];
 
         var treffer = stufen.Where(s => filter switch {
+            Stufenfilter.Sammlung => s.Anzahl > 0,
             Stufenfilter.Abzugeben => s.Abzugeben > 0,
             Stufenfilter.Doppelt => doppelte.Contains(s),
-            Stufenfilter.Unsicher => s.Minerale.Any(m => m.Unsicher),
+            Stufenfilter.Unsicher => s.Anzahl > 0 && s.Minerale.Any(m => m.Unsicher),
             Stufenfilter.Weggegeben => s.Anzahl == 0 || s.Abgaben.Count > 0,
             _ => true
         }).Where(s => woerter.All(GetSuchtext(s).Contains));

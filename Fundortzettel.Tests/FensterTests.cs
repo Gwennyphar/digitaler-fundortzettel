@@ -12,9 +12,13 @@ public class FensterTests {
     private static readonly Mineralverzeichnis verzeichnis = new();
     private string ordner = "";
 
-    /// <summary>Fehler sollen den Test scheitern lassen, statt ein Meldungsfenster zu öffnen.</summary>
+    /// <summary>Fehler sollen den Test scheitern lassen, statt ein Meldungsfenster zu öffnen; der gemerkte Ordner des Nutzers bleibt unberührt.</summary>
     [ClassInitialize]
-    public static void Bereite(TestContext _) => Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, false);
+    public static void Bereite(TestContext _) {
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, false);
+        Programmeinstellungen.Datei = Path.Combine(Path.GetTempPath(), "fundortzettel-test", "ordner.txt");
+        Programmeinstellungen.Kartenspeicher = Path.Combine(Path.GetTempPath(), "fundortzettel-test", "Karte");
+    }
 
     [TestInitialize]
     public void Beginne() => ordner = Directory.CreateTempSubdirectory("fundortzettel-").FullName;
@@ -208,7 +212,11 @@ public class FensterTests {
         var mitFoto = speicher.Sammlung.Stufen[2];
         mitFoto.Fotos = speicher.Fotos.LegeAb(mitFoto.Nr, mitFoto.Id, [new() { Inhalt = Fotoablage.Wandle(LogikTests.ErzeugeBild(800, 600)), Bildbreite = "2 mm" }]).Fotos;
         mitFoto.Tracht = ["Rhomboeder", "eigene Angabe", "sechsseitiges Prisma"];
+        speicher.Sammlung.Stufen[0].Tracht = ["Skalenoeder"];
         speicher.Sammlung.Stufen[1].Anzahl = 0;
+        mitFoto.Herkunft = "Tausch";
+        mitFoto.Von = "Testpartner";
+        mitFoto.Bestimmung = "EDX";
         speicher.Speichere();
 
         // OnShown läuft hier nicht, deshalb wird die Sammlung direkt gesetzt
@@ -217,19 +225,45 @@ public class FensterTests {
         ZeigeOhneOnShown(fenster);
 
         var gitter = Feld<DataGridView>(fenster, "gitter");
+        Assert.AreEqual(2, gitter.RowCount, "Weggegebenes ist zunächst ausgeblendet");
+        Feld<ComboBox>(fenster, "cmbFilter").SelectedItem = Stufenfilter.Alles;
         Assert.AreEqual(3, gitter.RowCount);
-        Assert.AreEqual("MM-0003", gitter[0, 0].Value);
+        Assert.AreEqual("MM-0003", gitter[1, 0].Value);
+
+        // Vorschaubild: Foto kommt nach, Stufe ohne Foto zeigt nichts
+        Warte(() => gitter[0, 0].Value is Bitmap);
+        Assert.IsNull(gitter[0, 1].Value);
+        var zettel = Feld<ZettelAnsicht>(fenster, "zettel");
+        StringAssert.Contains(zettel.Text, "Tsumeb, Namibia");
+
+        // Ein einzelnes Stück bleibt unerwähnt, mehrere stehen auf dem Zettel und in der Liste
+        Assert.IsFalse(zettel.Text.Contains("Stück"));
+        mitFoto.Anzahl = 10;
+        mitFoto.Abzugeben = 9;
+        zettel.Stufe = mitFoto;
+        StringAssert.Contains(zettel.Text, "10 Stück, 9 abzugeben");
         Assert.IsNotNull(Feld<PictureBox>(fenster, "bildFoto").Image);
         var kristalle = Feld<FlowLayoutPanel>(fenster, "kristallleiste");
         CollectionAssert.AreEqual(new[] { "Rhomboeder", "sechsseitiges Prisma" }, kristalle.Controls.OfType<KristallAnsicht>().Select(k => k.Tracht!.Name).ToArray());
         Fotografiere(fenster, "haupt");
 
+        // In der Übersicht dreht sich der Kristall nur unter der Maus
+        var kristall = kristalle.Controls.OfType<KristallAnsicht>().First();
+        Assert.IsFalse(kristall.Laeuft);
+        Rufe("OnMouseEnter");
+        Assert.IsTrue(kristall.Laeuft);
+        Rufe("OnMouseLeave");
+        Assert.IsFalse(kristall.Laeuft);
+        void Rufe(string methode) => typeof(KristallAnsicht).GetMethod(methode, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(kristall, [EventArgs.Empty]);
+
         Feld<TextBox>(fenster, "txtSuche").Text = "Calcit";
         Assert.AreEqual(1, gitter.RowCount);
         Assert.IsFalse(kristalle.Visible);
+        Assert.AreEqual("Skalenoeder", Feld<KristallAnsicht>(fenster, "grosserKristall").Tracht!.Name, "Ohne Foto dreht sich der Kristall groß");
         Assert.AreEqual("Hast du: Calcit von 1 Fundort.", Feld<Label>(fenster, "lblAuskunft").Text);
         Feld<TextBox>(fenster, "txtSuche").Text = "gibt es nicht";
         Assert.AreEqual(0, gitter.RowCount);
+        Assert.IsNull(Feld<KristallAnsicht>(fenster, "grosserKristall").Tracht);
         Assert.IsNull(Feld<PictureBox>(fenster, "bildFoto").Image);
         Feld<TextBox>(fenster, "txtSuche").Text = "";
         Assert.AreEqual(3, gitter.RowCount);
@@ -293,12 +327,10 @@ public class FensterTests {
         Zeige(fenster);
         var stand = Feld<Label>(fenster, "lblStand");
         Assert.AreEqual("2 Etiketten auf 1 Blatt", stand.Text);
-        Feld<CheckBox>(fenster, "chkJeStueck").Checked = true;
-        Assert.AreEqual("4 Etiketten auf 1 Blatt", stand.Text);
         Feld<ComboBox>(fenster, "cmbMenge").SelectedIndex = 1;
-        Assert.AreEqual("3 Etiketten auf 1 Blatt", stand.Text);
+        Assert.AreEqual("1 Etikett auf 1 Blatt", stand.Text);
         Feld<ComboBox>(fenster, "cmbMenge").SelectedIndex = 2;
-        Assert.AreEqual("5 Etiketten auf 1 Blatt", stand.Text);
+        Assert.AreEqual("3 Etiketten auf 1 Blatt", stand.Text);
 
         if (Environment.GetEnvironmentVariable("FUNDORTZETTEL_BILDER") is { } ziel) {
             // Die Vorschau berechnet ihre Seiten erst nach dem ersten Zeichnen, deshalb zwei Aufnahmen

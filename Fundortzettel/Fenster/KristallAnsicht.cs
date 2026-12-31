@@ -16,10 +16,14 @@ public class KristallAnsicht : Control {
     public KristallAnsicht() {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        BackColor = SystemColors.Window;
+        BackColor = Gestaltung.Flaeche;
         Cursor = Cursors.SizeAll;
         uhr.Tick += (_, _) => Drehe(GRAD_JE_BILD, 0);
     }
+
+    /// <summary>true: Der Kristall steht still und dreht sich nur, solange die Maus darüber ist.</summary>
+    [DefaultValue(false)]
+    public bool DrehtNurUnterMaus { get; set; }
 
     /// <summary>Gezeigte Form; null leert das Feld.</summary>
     [Browsable(false)]
@@ -30,7 +34,7 @@ public class KristallAnsicht : Control {
             tracht = value;
             zeichner = value == null ? null : new Kristallzeichner(value);
             (drehung, neigung) = (value?.Drehung ?? 0, value?.Neigung ?? 0);
-            uhr.Enabled = value != null && !DesignMode;
+            uhr.Enabled = value != null && !DesignMode && !DrehtNurUnterMaus;
             Invalidate();
         }
     }
@@ -52,6 +56,22 @@ public class KristallAnsicht : Control {
 
         if (ClientSize.Width > 10 && ClientSize.Height > 10) {
             zeichner?.Zeichne(e.Graphics, ClientRectangle, drehung, neigung, false);
+        }
+    }
+
+    protected override void OnMouseEnter(EventArgs e) {
+        base.OnMouseEnter(e);
+
+        if (DrehtNurUnterMaus) {
+            uhr.Enabled = tracht != null;
+        }
+    }
+
+    protected override void OnMouseLeave(EventArgs e) {
+        base.OnMouseLeave(e);
+
+        if (DrehtNurUnterMaus) {
+            uhr.Stop();
         }
     }
 

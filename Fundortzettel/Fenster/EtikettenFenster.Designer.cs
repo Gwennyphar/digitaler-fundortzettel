@@ -19,7 +19,6 @@ partial class EtikettenFenster {
         kopf = new TableLayoutPanel();
         lblMenge = new Label();
         cmbMenge = new ComboBox();
-        chkJeStueck = new CheckBox();
         lblKante = new Label();
         numKante = new NumericUpDown();
         btnProbeblatt = new Button();
@@ -49,7 +48,6 @@ partial class EtikettenFenster {
         kopf.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         kopf.Controls.Add(lblMenge, 0, 0);
         kopf.Controls.Add(cmbMenge, 1, 0);
-        kopf.Controls.Add(chkJeStueck, 2, 0);
         kopf.Controls.Add(lblKante, 3, 0);
         kopf.Controls.Add(numKante, 4, 0);
         kopf.Controls.Add(btnProbeblatt, 6, 0);
@@ -76,17 +74,6 @@ partial class EtikettenFenster {
         cmbMenge.Name = "cmbMenge";
         cmbMenge.Items.AddRange(new object[] { "Noch nicht gedruckte", "Nur die gewählte Stufe", "Alle Treffer der Suche" });
         cmbMenge.SelectedIndexChanged += Auswahl_Changed;
-        //
-        // chkJeStueck
-        //
-        chkJeStueck.Anchor = AnchorStyles.Left;
-        chkJeStueck.AutoSize = true;
-        chkJeStueck.Margin = new Padding(12, 3, 3, 3);
-        chkJeStueck.TabIndex = 1;
-        chkJeStueck.Text = "eins je Stück";
-        chkJeStueck.UseVisualStyleBackColor = true;
-        chkJeStueck.Name = "chkJeStueck";
-        chkJeStueck.CheckedChanged += Auswahl_Changed;
         //
         // lblKante
         //
@@ -207,7 +194,6 @@ partial class EtikettenFenster {
     private TableLayoutPanel kopf;
     private Label lblMenge;
     private ComboBox cmbMenge;
-    private CheckBox chkJeStueck;
     private Label lblKante;
     private NumericUpDown numKante;
     private Button btnProbeblatt;

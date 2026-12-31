@@ -8,6 +8,7 @@ public partial class TrachtFenster : Form {
 
     public TrachtFenster(Mineralverzeichnis verzeichnis, string hauptmineral, List<string> gewaehlt) {
         InitializeComponent();
+        Gestaltung.Wende(this, btnUebernehmen);
 
         var trachten = Formen.OrdneNach(verzeichnis, hauptmineral).ToList();
         var klein = gewaehlt.Select(Logik.Text.Klein).ToHashSet();
@@ -17,7 +18,7 @@ public partial class TrachtFenster : Form {
         _ = bilder.Handle;
 
         foreach (var tracht in trachten) {
-            using var bild = Kristallzeichner.ErzeugeSymbol(tracht, bilder.ImageSize.Width);
+            using var bild = Kristallzeichner.ErzeugeSymbol(tracht, bilder.ImageSize.Width, Gestaltung.Flaeche);
             bilder.Images.Add(tracht.Id, bild);
             listeFormen.Items.Add(new ListViewItem(tracht.Name, tracht.Id) { Checked = klein.Contains(Logik.Text.Klein(tracht.Name)), Tag = tracht });
         }

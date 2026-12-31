@@ -64,6 +64,17 @@ public partial class Fotoablage(string ordner) {
         return new Bitmap(geladen);
     }
 
+    /// <summary>Quadratischer Ausschnitt aus der Bildmitte für kleine Vorschaubilder.</summary>
+    public static Bitmap ErzeugeAusschnitt(byte[] inhalt, int kante) {
+        using var bild = new MagickImage(inhalt);
+        bild.Resize(new MagickGeometry((uint)kante, (uint)kante) { FillArea = true });
+        bild.Extent((uint)kante, (uint)kante, Gravity.Center);
+
+        using var strom = new MemoryStream(bild.ToByteArray(MagickFormat.Png));
+        using var geladen = new Bitmap(strom);
+        return new Bitmap(geladen);
+    }
+
     /// <summary>Liest ein abgelegtes Foto; null, wenn die Datei fehlt.</summary>
     public byte[]? Lese(string datei) {
         var pfad = Path.Combine(ordner, datei);

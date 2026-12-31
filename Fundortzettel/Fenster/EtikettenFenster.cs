@@ -18,6 +18,7 @@ public partial class EtikettenFenster : Form {
     /// <param name="speichereSammlung">Schreibt die Sammlung und liefert false, wenn das nicht geklappt hat.</param>
     public EtikettenFenster(Sammlung sammlung, IReadOnlyList<Stufe> treffer, Stufe? gewaehlte, Func<bool> speichereSammlung) {
         InitializeComponent();
+        Gestaltung.Wende(this, btnDrucken);
         this.sammlung = sammlung;
         this.treffer = treffer;
         this.gewaehlte = gewaehlte;
@@ -48,22 +49,21 @@ public partial class EtikettenFenster : Form {
         }
 
         var stufen = GetStufen();
-        var etiketten = chkJeStueck.Checked ? stufen.SelectMany(s => Enumerable.Repeat(s, s.Anzahl)).ToList() : stufen;
 
         druck?.Dispose();
-        druck = new Etikettendruck(etiketten, (float)numKante.Value);
-        var blaetter = (etiketten.Count + druck.JeBlatt - 1) / druck.JeBlatt;
+        druck = new Etikettendruck(stufen, (float)numKante.Value);
+        var blaetter = (stufen.Count + druck.JeBlatt - 1) / druck.JeBlatt;
 
         // Ohne Etiketten gibt es nichts zu zeigen, die Vorschau würde sonst ein leeres Blatt anzeigen
-        vorschau.Visible = btnDrucken.Enabled = etiketten.Count > 0;
-        vorschau.Document = etiketten.Count > 0 ? druck : null;
+        vorschau.Visible = btnDrucken.Enabled = stufen.Count > 0;
+        vorschau.Document = stufen.Count > 0 ? druck : null;
         vorschau.StartPage = 0;
         numBlatt.Maximum = Math.Max(1, blaetter);
         numBlatt.Enabled = blaetter > 1;
 
         var zuVoll = ZaehleZuVolle(stufen);
-        lblStand.Text = etiketten.Count == 0 ? "Keine Etiketten in dieser Auswahl."
-            : $"{etiketten.Count} Etiketten auf {blaetter} {(blaetter == 1 ? "Blatt" : "Blättern")}" + (zuVoll > 0 ? $". Bei {zuVoll} ist der Text zu lang." : "");
+        lblStand.Text = stufen.Count == 0 ? "Keine Etiketten in dieser Auswahl."
+            : $"{stufen.Count} {(stufen.Count == 1 ? "Etikett" : "Etiketten")} auf {blaetter} {(blaetter == 1 ? "Blatt" : "Blättern")}" + (zuVoll > 0 ? $". Bei {zuVoll} ist der Text zu lang." : "");
     }
 
     private int ZaehleZuVolle(List<Stufe> stufen) {

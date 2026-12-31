@@ -27,7 +27,7 @@ Das Format ist dasselbe wie bei der HTML-Version. Was dieses Programm noch nicht
 |---|---|
 | `Modelle` | Stufe und Sammlung, so wie sie in der JSON-Datei stehen |
 | `Logik` | Speichern, Fotos, Mineralnamen, Suche; ohne Oberfläche |
-| `Fenster` | Hauptfenster, Eingabe, Kristallformen; im Designer bearbeitbar |
+| `Fenster` | Hauptfenster, Eingabe, Kristallformen, Karte, Etiketten; im Designer bearbeitbar. Farben und Schriften stehen alle in `Gestaltung.cs` |
 | `Karte` | Weltkarte als Webseite (JavaScript, MapLibre), Fundstellenverzeichnis aus Crystal journey |
 | `Daten` | Mineralliste (Wikidata, CC0) und Kristallformen; werden ins Programm eingebettet |
 | `..\Werkzeug\formen.js` | berechnet die Kristallformen aus Miller-Indizes, Aufruf mit Node: `node Werkzeug/formen.js` |

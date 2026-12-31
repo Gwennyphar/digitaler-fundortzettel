@@ -21,6 +21,7 @@ public partial class KartenFenster : Form {
     /// <param name="oeffneStufe">Öffnet das Eingabefenster für eine angeklickte Stufe.</param>
     public KartenFenster(Sammlungsspeicher speicher, string suche, Func<bool> speichereSammlung, Action<Stufe> oeffneStufe) {
         InitializeComponent();
+        Gestaltung.Wende(this);
         this.speicher = speicher;
         this.suche = suche;
         this.speichereSammlung = speichereSammlung;
@@ -39,8 +40,7 @@ public partial class KartenFenster : Form {
     }
 
     private async Task StarteKarteAsync() {
-        var ablage = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fundortzettel", "Karte");
-        await ansicht.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, ablage));
+        await ansicht.EnsureCoreWebView2Async(await CoreWebView2Environment.CreateAsync(null, Programmeinstellungen.Kartenspeicher));
 
         // Beide Adressen gibt es nur in diesem Fenster, sie zeigen auf Ordner der Festplatte
         var browser = ansicht.CoreWebView2;

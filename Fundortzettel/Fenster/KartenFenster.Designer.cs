@@ -21,7 +21,7 @@ partial class KartenFenster {
         //
         // ansicht
         //
-        ansicht.DefaultBackgroundColor = Color.FromArgb(240, 240, 240);
+        ansicht.DefaultBackgroundColor = Color.FromArgb(243, 245, 249);
         ansicht.Dock = DockStyle.Fill;
         ansicht.Name = "ansicht";
         ansicht.TabIndex = 0;

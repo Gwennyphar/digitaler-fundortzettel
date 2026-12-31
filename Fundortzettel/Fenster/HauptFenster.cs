@@ -6,8 +6,12 @@ namespace Fundortzettel.Fenster;
 
 /// <summary>Hauptfenster: Suche, Liste der Stufen und Vorschau.</summary>
 public partial class HauptFenster : Form {
+    private const int ZEILENHOEHE = 52;
+
     private readonly Mineralverzeichnis verzeichnis = new();
     private readonly Stufensuche suche;
+    private readonly Vorschaubilder vorschaubilder = new();
+    private readonly KristallAnsicht grosserKristall = new() { Name = "grosserKristall", Dock = DockStyle.Fill, BackColor = Gestaltung.Hintergrund, DrehtNurUnterMaus = true, Visible = false };
     private readonly string? startordner;
 
     private Sammlungsspeicher? speicher;
@@ -16,6 +20,11 @@ public partial class HauptFenster : Form {
 
     public HauptFenster(string? startordner) {
         InitializeComponent();
+        Gestaltung.Wende(this, btnNeu);
+        Gestaltung.WendeKopf(kopf);
+        spalteMineral.DefaultCellStyle.Font = new Font("Segoe UI Semibold", Font.Size + 0.5f);
+        bildFoto.Controls.Add(grosserKristall);
+        vorschaubilder.Geladen += (_, _) => gitter.InvalidateColumn(spalteBild.Index);
         this.startordner = startordner;
         suche = new Stufensuche(verzeichnis);
         cmbFilter.DataSource = Enum.GetValues<Stufenfilter>();
@@ -24,8 +33,9 @@ public partial class HauptFenster : Form {
     protected override void OnLoad(EventArgs e) {
         base.OnLoad(e);
 
-        // Zeilenhöhe an Schrift und Windows-Skalierung anpassen
-        gitter.RowTemplate.Height = gitter.Font.Height + LogicalToDeviceUnits(8);
+        // Zeilenhöhe an die Windows-Skalierung anpassen, das Vorschaubild ist quadratisch
+        gitter.RowTemplate.Height = LogicalToDeviceUnits(ZEILENHOEHE);
+        spalteBild.Width = gitter.RowTemplate.Height + LogicalToDeviceUnits(4);
     }
 
     protected override void OnShown(EventArgs e) {
@@ -66,6 +76,7 @@ public partial class HauptFenster : Form {
 
         Text = "Fundortzettel – " + ordner;
         suche.Leere();
+        vorschaubilder.Leere();
         ZeigeStufen();
         return true;
     }
@@ -117,7 +128,7 @@ public partial class HauptFenster : Form {
     /// <summary>Baut die Liste neu auf und behält die gewählte Stufe bei.</summary>
     private void ZeigeStufen(string? waehleId = null) {
         var stufen = speicher?.Sammlung.Stufen ?? [];
-        var filter = cmbFilter.SelectedItem is Stufenfilter gewaehlt ? gewaehlt : Stufenfilter.Alle;
+        var filter = cmbFilter.SelectedItem is Stufenfilter gewaehlt ? gewaehlt : Stufenfilter.Sammlung;
         waehleId ??= GetGewaehlte()?.Id;
 
         treffer = suche.Finde(stufen, txtSuche.Text, filter);
@@ -138,7 +149,7 @@ public partial class HauptFenster : Form {
         var arten = treffer.Where(s => s.Anzahl > 0).SelectMany(s => s.Minerale).Where(m => !m.Unsicher).Select(m => verzeichnis.GetSchluessel(m.Name)).Distinct().Count();
         lblStand.Text = speicher == null ? "Noch kein Sammlungsordner gewählt."
             : stufen.Count == 0 ? "Noch keine Stufen. Mit „Neue Stufe“ geht es los."
-            : $"{treffer.Count} von {stufen.Count} Einträgen, {treffer.Sum(s => s.Anzahl)} Stück, {arten} {(arten == 1 ? "Mineral" : "Minerale")}";
+            : $"{treffer.Count} {(treffer.Count == 1 ? "Eintrag" : "Einträge")}, {arten} {(arten == 1 ? "Mineral" : "Minerale")}";
 
         btnNeu.Enabled = btnKarte.Enabled = mnuKarte.Enabled = mnuEtiketten.Enabled = mnuNeu.Enabled = mnuUebernehmen.Enabled = mnuExplorer.Enabled = speicher != null;
         ZeigeVorschau();
@@ -157,19 +168,21 @@ public partial class HauptFenster : Form {
         var stufe = treffer[e.RowIndex];
         var spalte = gitter.Columns[e.ColumnIndex];
 
+        if (spalte == spalteBild) {
+            e.Value = vorschaubilder.Hole(stufe, speicher!.Fotos, gitter.RowTemplate.Height - LogicalToDeviceUnits(8));
+            return;
+        }
+
         e.Value = spalte == spalteNr ? stufe.Nr
-            : spalte == spalteMineral ? Logik.Text.SchreibeMinerale(stufe.Minerale.Take(1))
+            : spalte == spalteMineral ? Logik.Text.SchreibeMinerale(stufe.Minerale.Take(1)) + (stufe.Anzahl > 1 ? $"  ×{stufe.Anzahl}" : "")
             : spalte == spalteBegleiter ? Logik.Text.SchreibeMinerale(stufe.Minerale.Skip(1))
-            : spalte == spalteFundort ? stufe.Fundort
-            : spalte == spalteAnzahl ? stufe.Anzahl
-            : spalte == spalteAbzugeben ? (stufe.Abzugeben == 0 ? "" : stufe.Abzugeben)
-            : stufe.Fotos.Count == 0 ? "" : stufe.Fotos.Count;
+            : stufe.Fundort;
     }
 
     private void Gitter_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e) {
         // Weggegebene Stufen bleiben sichtbar, aber grau
         if (e.RowIndex < treffer.Count && treffer[e.RowIndex].Anzahl == 0) {
-            e.CellStyle!.ForeColor = SystemColors.GrayText;
+            e.CellStyle!.ForeColor = e.CellStyle.SelectionForeColor = Color.FromArgb(145, 155, 168);
         }
     }
 
@@ -182,31 +195,24 @@ public partial class HauptFenster : Form {
         ZeigeKristalle(stufe);
         ZeigeFoto();
 
-        if (stufe == null) {
-            txtDetails.Text = "";
-            return;
-        }
-
-        string?[] zeilen = [
-            stufe.Nr,
-            Logik.Text.SchreibeMinerale(stufe.Minerale),
-            stufe.Fundort,
-            string.Join(", ", stufe.Tracht),
-            Beschrifte("Herkunft: ", string.Join(", ", new[] { stufe.Herkunft, stufe.Von, stufe.Datum }.Where(t => t != ""))),
-            Beschrifte("Preis: ", stufe.Preis),
-            Beschrifte("Bestimmt durch: ", stufe.Bestimmung),
-            $"{stufe.Anzahl} Stück" + (stufe.Abzugeben > 0 ? $", {stufe.Abzugeben} abzugeben" : ""),
-            .. stufe.Abgaben.Select(a => $"{a.Anzahl} weggegeben" + (a.An == "" ? "" : " an " + a.An) + (a.Gegen == "" ? "" : ", dafür " + a.Gegen)),
-            stufe.Notiz
-        ];
-        txtDetails.Text = string.Join(Environment.NewLine, zeilen.Where(z => !string.IsNullOrEmpty(z)));
-
-        static string Beschrifte(string titel, string wert) => wert == "" ? "" : titel + wert;
+        zettel.Stufe = stufe;
     }
 
-    /// <summary>Zeigt die Kristallformen der Stufe als kleine drehbare Bilder, höchstens drei.</summary>
+    /// <summary>Zeigt die Kristallformen der Stufe drehbar an, höchstens drei. Ohne Foto nimmt die erste dessen Platz ein.</summary>
     private void ZeigeKristalle(Stufe? stufe) {
         var formen = (stufe?.Tracht ?? []).Select(Formen.Finde).OfType<Tracht>().Take(3).ToList();
+        var grosse = stufe is { Fotos.Count: 0 } ? formen.FirstOrDefault() : null;
+
+        if (grosserKristall.Tracht != grosse) {
+            grosserKristall.Tracht = grosse;
+        }
+
+        grosserKristall.Visible = grosse != null;
+
+        if (grosse != null) {
+            formen.RemoveAt(0);
+        }
+
         var bisherige = kristallleiste.Controls.OfType<KristallAnsicht>().ToList();
 
         // Dieselben Formen wie vorher: weiterdrehen lassen
@@ -222,7 +228,7 @@ public partial class HauptFenster : Form {
         }
 
         foreach (var form in formen) {
-            var ansicht = new KristallAnsicht { Size = LogicalToDeviceUnits(new Size(100, 100)), Tracht = form };
+            var ansicht = new KristallAnsicht { Size = LogicalToDeviceUnits(new Size(100, 100)), BackColor = Gestaltung.Hintergrund, DrehtNurUnterMaus = true, Tracht = form };
             hinweise.SetToolTip(ansicht, form.Name);
             kristallleiste.Controls.Add(ansicht);
         }
@@ -237,7 +243,7 @@ public partial class HauptFenster : Form {
         bildFoto.Image = null;
         altes?.Dispose();
 
-        lblFoto.Text = fotos.Count == 0 ? "" : $"{gezeigtesFoto + 1} von {fotos.Count}" + (fotos[gezeigtesFoto].Bildbreite == "" ? "" : ", Bildbreite " + fotos[gezeigtesFoto].Bildbreite);
+        lblFoto.Text = fotos.Count == 0 ? (GetGewaehlte() == null ? "" : "Noch kein Foto") : $"{gezeigtesFoto + 1} von {fotos.Count}" + (fotos[gezeigtesFoto].Bildbreite == "" ? "" : ", Bildbreite " + fotos[gezeigtesFoto].Bildbreite);
         btnFotoWeiter.Visible = fotos.Count > 1;
 
         if (fotos.Count == 0) {
@@ -269,6 +275,7 @@ public partial class HauptFenster : Form {
         using var fenster = new StufeFenster(speicher, verzeichnis, stufe, Speichere);
         fenster.ShowDialog(ActiveForm ?? this);
         suche.Leere();
+        vorschaubilder.Leere();
         ZeigeStufen(fenster.LetzteId);
     }
 

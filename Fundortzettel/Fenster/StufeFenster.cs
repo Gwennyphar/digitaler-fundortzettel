@@ -23,6 +23,7 @@ public partial class StufeFenster : Form {
     /// <param name="speichereSammlung">Schreibt die Sammlung und liefert false, wenn das nicht geklappt hat.</param>
     public StufeFenster(Sammlungsspeicher speicher, Mineralverzeichnis verzeichnis, Stufe? stufe, Func<bool> speichereSammlung) {
         InitializeComponent();
+        Gestaltung.Wende(this, btnSpeichern);
         this.speicher = speicher;
         this.verzeichnis = verzeichnis;
         this.stufe = stufe;
@@ -58,6 +59,9 @@ public partial class StufeFenster : Form {
 
         Text = stufe == null ? "Neue Stufe" : $"Stufe {werte.Nr} bearbeiten";
         btnSpeichern.Text = stufe == null ? "Speichern und nächste" : "Speichern";
+
+        // Beim Bearbeiten schließt schon „Speichern“ das Fenster
+        btnSchliessen.Visible = stufe == null;
 
         cmbVon.Items.Clear();
         cmbVon.Items.AddRange(sammlung.Stufen.Select(s => s.Von).Where(v => v != "").Distinct().Order().ToArray<object>());

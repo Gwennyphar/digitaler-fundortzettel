@@ -7,6 +7,7 @@ public partial class FotoKachel : UserControl {
 
     public FotoKachel(Fotoentwurf entwurf, Bitmap? bild) {
         InitializeComponent();
+        Gestaltung.Wende(this);
         Entwurf = entwurf;
         bildFoto.Image = bild;
         txtBildbreite.Text = entwurf.Bildbreite;

@@ -75,7 +75,6 @@ partial class TrachtFenster {
         //
         // seite
         //
-        seite.BackColor = SystemColors.Window;
         seite.ColumnCount = 1;
         seite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         seite.Controls.Add(ansicht, 0, 0);
@@ -106,7 +105,6 @@ partial class TrachtFenster {
         //
         lblHinweis.Anchor = AnchorStyles.None;
         lblHinweis.AutoSize = true;
-        lblHinweis.ForeColor = SystemColors.GrayText;
         lblHinweis.Margin = new Padding(3, 3, 3, 8);
         lblHinweis.Name = "lblHinweis";
         lblHinweis.Text = "Mit der Maus drehen, Doppelklick: von selbst";
