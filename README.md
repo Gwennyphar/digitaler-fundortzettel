@@ -4,7 +4,11 @@ Windows-Programm für eine Micromount-Sammlung, C# mit WinForms (.NET 9). Rein l
 
 ## Starten
 
-`Fundortzettel.sln` in Visual Studio 2022 öffnen und F5 drücken. Beim ersten Start einen Ordner für die Sammlung wählen.
+**Zum Benutzen:** Unter „Releases“ die ZIP-Datei herunterladen, vollständig entpacken und `Fundortzettel.exe` doppelklicken. Visual Studio und .NET sind dafür nicht nötig, Windows 10 oder 11 (64 Bit) genügt. Meldet Windows einen unbekannten Herausgeber: „Weitere Informationen“ → „Trotzdem ausführen“.
+
+**Zum Weiterentwickeln:** `Fundortzettel.sln` in Visual Studio 2022 öffnen und F5 drücken. Die ZIP-Datei baut `Werkzeug/baue_zip.ps1`.
+
+Beim ersten Start einen eigenen Ordner für die Sammlung wählen.
 
 ## Sammlungsordner
 

@@ -138,7 +138,7 @@ public partial class HauptFenster : Form {
         var arten = treffer.Where(s => s.Anzahl > 0).SelectMany(s => s.Minerale).Where(m => !m.Unsicher).Select(m => verzeichnis.GetSchluessel(m.Name)).Distinct().Count();
         lblStand.Text = speicher == null ? "Noch kein Sammlungsordner gewählt."
             : stufen.Count == 0 ? "Noch keine Stufen. Mit „Neue Stufe“ geht es los."
-            : $"{treffer.Count} von {stufen.Count} Einträgen, {treffer.Sum(s => s.Anzahl)} Stück, {arten} Minerale";
+            : $"{treffer.Count} von {stufen.Count} Einträgen, {treffer.Sum(s => s.Anzahl)} Stück, {arten} {(arten == 1 ? "Mineral" : "Minerale")}";
 
         btnNeu.Enabled = btnKarte.Enabled = mnuKarte.Enabled = mnuEtiketten.Enabled = mnuNeu.Enabled = mnuUebernehmen.Enabled = mnuExplorer.Enabled = speicher != null;
         ZeigeVorschau();

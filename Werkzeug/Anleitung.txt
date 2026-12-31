@@ -1,0 +1,18 @@
+﻿Digitaler Fundortzettel
+=======================
+
+Starten
+1. Die ZIP-Datei vollständig entpacken, nicht direkt aus der ZIP starten.
+2. Fundortzettel.exe doppelklicken.
+3. Meldet Windows einen unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
+4. Beim ersten Start einen eigenen Ordner für die Sammlung wählen, nicht den Programmordner.
+
+Voraussetzung: Windows 10 oder 11, 64 Bit. Es muss nichts installiert werden.
+Der Unterordner "Karte" gehört zum Programm und muss neben der Fundortzettel.exe bleiben.
+
+Die Sammlung bleibt auf deinem Rechner. Ins Internet geht nur die Karte: Sie lädt
+Kartenbilder von OpenFreeMap und fragt auf Knopfdruck Fundortnamen bei Wikidata ab.
+
+Sicherung: den Sammlungsordner ab und zu auf einen anderen Datenträger kopieren.
+
+Neue Version: Programmordner durch den neuen ersetzen, die Sammlung bleibt, wo sie ist.
