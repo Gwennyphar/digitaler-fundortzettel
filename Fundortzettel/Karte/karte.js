@@ -132,7 +132,7 @@ function ZeichnePunkte() {
     var knopf = document.createElement("button"), titel = einzeln ? b.orte[0].fundort : b.orte.length + " Fundorte";
 
     knopf.type = "button";
-    knopf.className = einzeln ? "nadel" + (b.orte[0].ort.genau ? "" : " ungefaehr") : "buendel";
+    knopf.className = einzeln ? "nadel" + (b.orte[0].ort.genau ? "" : " ungefaehr") + (anzahl === 1 ? " einzelstueck" : "") : "buendel";
     if (!einzeln) knopf.style.width = knopf.style.height = Math.min(64, 34 + Math.log2(anzahl) * 4) + "px";
     knopf.innerHTML = "<span>" + anzahl + "</span>";
     knopf.title = titel + ", " + anzahl + (anzahl === 1 ? " Stufe" : " Stufen") + (einzeln && !b.orte[0].ort.genau ? ", ungefähre Lage" : "");
@@ -266,6 +266,13 @@ function ZeigeSetzen(feld) {
   El("ortsname").onkeydown = function(e) { if (e.key === "Enter") { e.preventDefault(); SucheEinenOrt(); } };
 }
 
+/** Stecknadel zum Setzen und Verschieben einer Position. */
+function ErzeugeSetznadel() {
+  var nadel = document.createElement("div");
+  nadel.className = "nadel einzelstueck";
+  return nadel;
+}
+
 function SetzeMarke(lat, lon, insFeld) {
   leiste.lat = Math.round(lat * 1e6) / 1e6;
   leiste.lon = Math.round(lon * 1e6) / 1e6;
@@ -274,7 +281,7 @@ function SetzeMarke(lat, lon, insFeld) {
   if (!karte) return;
 
   if (!setzMarke) {
-    setzMarke = new maplibregl.Marker({ color: "#b5541c", draggable: true }).setLngLat([lon, lat]).addTo(karte);
+    setzMarke = new maplibregl.Marker({ element: ErzeugeSetznadel(), anchor: "bottom", draggable: true }).setLngLat([lon, lat]).addTo(karte);
     setzMarke.on("dragend", function() { var p = setzMarke.getLngLat(); SetzeMarke(p.lat, p.lng, true); });
   }
   setzMarke.setLngLat([lon, lat]);
@@ -458,7 +465,7 @@ function EntferneFundmarke() { if (setzMarke) setzMarke.remove(); setzMarke = nu
 function ZeigeFund(fund) {
   if (!karte) return;
   EntferneFundmarke();
-  setzMarke = new maplibregl.Marker({ color: "#b5541c" }).setLngLat([fund.lon, fund.lat]).addTo(karte);
+  setzMarke = new maplibregl.Marker({ element: ErzeugeSetznadel(), anchor: "bottom" }).setLngLat([fund.lon, fund.lat]).addTo(karte);
   karte.jumpTo({ center: [fund.lon, fund.lat], zoom: 9 });
 }
 

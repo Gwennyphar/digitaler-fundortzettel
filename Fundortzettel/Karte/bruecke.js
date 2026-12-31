@@ -1,5 +1,5 @@
 // Verbindung zwischen Karte und Programm. Das Programm schickt die Sammlung, die Karte schickt geänderte
-// Positionen und angeklickte Stufen zurück. karte.js und kern.js stammen unverändert aus der HTML-Version.
+// Positionen und angeklickte Stufen zurück. karte.js und kern.js stammen aus der HTML-Version.
 "use strict";
 
 var kern = ErzeugeKern(MINERALE);
