@@ -1,8 +1,0 @@
-/* Anpassung an das Programmfenster: Schrift wie in Windows, Karte füllt den Platz */
-html, body { height: 100%; }
-body { font: 15px/1.4 "Segoe UI", sans-serif; background: #f0f0f0; overflow: hidden; }
-main { max-width: none; height: 100%; padding: 10px; display: flex; flex-direction: column; }
-.kartenseite { flex: 1; min-height: 0; height: auto; }
-#kartenhinweis { margin: 4px 0 0; }
-#kartenhinweis:empty { display: none; }
-@media (max-width: 859px) { .kartenseite { grid-template-columns: minmax(0, 1fr) 260px; } #kartenbild { height: auto; } #kartenleiste { overflow: auto; } }
