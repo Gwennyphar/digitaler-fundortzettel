@@ -4,16 +4,12 @@ namespace Fundortzettel.Fenster;
 
 /// <summary>Auswahl der Kristallformen mit Zeichnungen; passende zum Mineral stehen vorn, die markierte dreht sich im Feld daneben.</summary>
 public partial class TrachtFenster : Form {
-    private static readonly string[] ausbildungen = ["nadelig", "haarförmig", "büschelig", "radialstrahlig", "rosettenförmig", "kugelig", "nierig",
-        "krustig", "blättrig", "moosig", "Skelettkristall", "Zwilling", "Pseudomorphose", "derb"];
-
     private readonly List<string> unbekannte;
 
     public TrachtFenster(Mineralverzeichnis verzeichnis, string hauptmineral, List<string> gewaehlt) {
         InitializeComponent();
 
-        var system = verzeichnis.FindeMineral(hauptmineral)?.System ?? "";
-        var trachten = Ressourcen.LeseJson<Tracht[]>("trachten.json").OrderBy(GetRang).ToList();
+        var trachten = Formen.OrdneNach(verzeichnis, hauptmineral).ToList();
         var klein = gewaehlt.Select(Logik.Text.Klein).ToHashSet();
 
         // Erst wenn das Handle besteht, kopiert die Bilderliste die Zeichnungen sofort und braucht die Originale nicht mehr
@@ -26,16 +22,13 @@ public partial class TrachtFenster : Form {
             listeFormen.Items.Add(new ListViewItem(tracht.Name, tracht.Id) { Checked = klein.Contains(Logik.Text.Klein(tracht.Name)), Tag = tracht });
         }
 
-        foreach (var ausbildung in ausbildungen) {
+        foreach (var ausbildung in Formen.Ausbildungen) {
             listeAusbildung.Items.Add(ausbildung, klein.Contains(Logik.Text.Klein(ausbildung)));
         }
 
         // Frei eingetippte Angaben dürfen beim Übernehmen nicht verschwinden
-        var bekannte = trachten.Select(t => t.Name).Concat(ausbildungen).Select(Logik.Text.Klein).ToHashSet();
+        var bekannte = trachten.Select(t => t.Name).Concat(Formen.Ausbildungen).Select(Logik.Text.Klein).ToHashSet();
         unbekannte = gewaehlt.Where(t => !bekannte.Contains(Logik.Text.Klein(t))).ToList();
-
-        // Zuerst Formen des Minerals, dann des Kristallsystems
-        int GetRang(Tracht t) => t.Minerale.Any(m => verzeichnis.IstGleichesMineral(m, hauptmineral)) ? 0 : system.Contains(t.System) && system != "" ? 1 : 2;
     }
 
     protected override void OnLoad(EventArgs e) {

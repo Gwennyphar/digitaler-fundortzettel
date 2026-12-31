@@ -50,6 +50,8 @@ partial class HauptFenster {
         lblFoto = new Label();
         btnFotoWeiter = new Button();
         txtDetails = new TextBox();
+        kristallleiste = new FlowLayoutPanel();
+        hinweise = new ToolTip(components);
         fusszeile = new StatusStrip();
         lblStand = new ToolStripStatusLabel();
         menue.SuspendLayout();
@@ -336,15 +338,18 @@ partial class HauptFenster {
         vorschau.Controls.Add(bildFoto, 0, 0);
         vorschau.Controls.Add(lblFoto, 0, 1);
         vorschau.Controls.Add(btnFotoWeiter, 1, 1);
-        vorschau.Controls.Add(txtDetails, 0, 2);
+        vorschau.Controls.Add(kristallleiste, 0, 2);
+        vorschau.Controls.Add(txtDetails, 0, 3);
         vorschau.Dock = DockStyle.Fill;
         vorschau.Name = "vorschau";
         vorschau.Padding = new Padding(6);
-        vorschau.RowCount = 3;
+        vorschau.RowCount = 4;
         vorschau.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        vorschau.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         vorschau.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         vorschau.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
         vorschau.SetColumnSpan(bildFoto, 2);
+        vorschau.SetColumnSpan(kristallleiste, 2);
         vorschau.SetColumnSpan(txtDetails, 2);
         //
         // bildFoto
@@ -371,6 +376,14 @@ partial class HauptFenster {
         btnFotoWeiter.Visible = false;
         btnFotoWeiter.Name = "btnFotoWeiter";
         btnFotoWeiter.Click += FotoWeiter_Click;
+        //
+        // kristallleiste
+        //
+        kristallleiste.AutoSize = true;
+        kristallleiste.Dock = DockStyle.Fill;
+        kristallleiste.Margin = new Padding(0);
+        kristallleiste.Name = "kristallleiste";
+        kristallleiste.Visible = false;
         //
         // txtDetails
         //
@@ -458,6 +471,8 @@ partial class HauptFenster {
     private Label lblFoto;
     private Button btnFotoWeiter;
     private TextBox txtDetails;
+    private FlowLayoutPanel kristallleiste;
+    private ToolTip hinweise;
     private StatusStrip fusszeile;
     private ToolStripStatusLabel lblStand;
 }

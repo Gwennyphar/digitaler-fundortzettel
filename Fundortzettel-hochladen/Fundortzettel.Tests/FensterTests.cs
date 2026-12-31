@@ -132,6 +132,33 @@ public class FensterTests {
     }
 
     [STATestMethod]
+    public void Trachten_werden_beim_Tippen_vorgeschlagen() {
+        using var fenster = new StufeFenster(new Sammlungsspeicher(ordner), verzeichnis, null, () => true);
+        Zeige(fenster);
+        fenster.Activate();
+        Feld<TextBox>(fenster, "txtMinerale").Text = "Calcit";
+        var feld = Feld<TextBox>(fenster, "txtTracht");
+        feld.Focus();
+
+        if (!feld.Focused) {
+            Assert.Inconclusive("Ein anderes Programm hält den Tastaturfokus.");
+        }
+
+        feld.Text = "Skalen";
+        Druecke(feld, Keys.Down);
+        Druecke(feld, Keys.Enter);
+        Assert.AreEqual("Skalenoeder", feld.Text);
+
+        // Passende Formen zuerst, schon gewählte nicht noch einmal
+        feld.Text = "Skalenoeder, rhomb";
+        var liste = fenster.Controls.OfType<ListBox>().Single(l => l.Visible);
+        CollectionAssert.AreEqual(new[] { "Rhomboeder   trigonal", "flaches Rhomboeder   trigonal" }, liste.Items.Cast<string>().Take(2).ToArray());
+        feld.Text = "Skalenoeder, skal";
+        Assert.IsFalse(liste.Visible);
+        Assert.AreEqual(0, Feld<ComboBox>(fenster, "cmbHerkunft").SelectionLength);
+    }
+
+    [STATestMethod]
     public void Bearbeiten_benennt_um_und_raeumt_entfernte_Fotos_weg() {
         var speicher = new Sammlungsspeicher(ordner);
         var stufe = LogikTests.Neu("MM-1", "Quarz", "Binntal");
@@ -180,6 +207,7 @@ public class FensterTests {
         ]);
         var mitFoto = speicher.Sammlung.Stufen[2];
         mitFoto.Fotos = speicher.Fotos.LegeAb(mitFoto.Nr, mitFoto.Id, [new() { Inhalt = Fotoablage.Wandle(LogikTests.ErzeugeBild(800, 600)), Bildbreite = "2 mm" }]).Fotos;
+        mitFoto.Tracht = ["Rhomboeder", "eigene Angabe", "sechsseitiges Prisma"];
         speicher.Sammlung.Stufen[1].Anzahl = 0;
         speicher.Speichere();
 
@@ -192,10 +220,13 @@ public class FensterTests {
         Assert.AreEqual(3, gitter.RowCount);
         Assert.AreEqual("MM-0003", gitter[0, 0].Value);
         Assert.IsNotNull(Feld<PictureBox>(fenster, "bildFoto").Image);
+        var kristalle = Feld<FlowLayoutPanel>(fenster, "kristallleiste");
+        CollectionAssert.AreEqual(new[] { "Rhomboeder", "sechsseitiges Prisma" }, kristalle.Controls.OfType<KristallAnsicht>().Select(k => k.Tracht!.Name).ToArray());
         Fotografiere(fenster, "haupt");
 
         Feld<TextBox>(fenster, "txtSuche").Text = "Calcit";
         Assert.AreEqual(1, gitter.RowCount);
+        Assert.IsFalse(kristalle.Visible);
         Assert.AreEqual("Hast du: Calcit von 1 Fundort.", Feld<Label>(fenster, "lblAuskunft").Text);
         Feld<TextBox>(fenster, "txtSuche").Text = "gibt es nicht";
         Assert.AreEqual(0, gitter.RowCount);

@@ -179,6 +179,7 @@ public partial class HauptFenster : Form {
         var stufe = GetGewaehlte();
         btnBearbeiten.Enabled = mnuBearbeiten.Enabled = mnuLoeschen.Enabled = stufe != null;
         gezeigtesFoto = 0;
+        ZeigeKristalle(stufe);
         ZeigeFoto();
 
         if (stufe == null) {
@@ -201,6 +202,33 @@ public partial class HauptFenster : Form {
         txtDetails.Text = string.Join(Environment.NewLine, zeilen.Where(z => !string.IsNullOrEmpty(z)));
 
         static string Beschrifte(string titel, string wert) => wert == "" ? "" : titel + wert;
+    }
+
+    /// <summary>Zeigt die Kristallformen der Stufe als kleine drehbare Bilder, höchstens drei.</summary>
+    private void ZeigeKristalle(Stufe? stufe) {
+        var formen = (stufe?.Tracht ?? []).Select(Formen.Finde).OfType<Tracht>().Take(3).ToList();
+        var bisherige = kristallleiste.Controls.OfType<KristallAnsicht>().ToList();
+
+        // Dieselben Formen wie vorher: weiterdrehen lassen
+        if (bisherige.Select(k => k.Tracht).SequenceEqual(formen)) {
+            return;
+        }
+
+        kristallleiste.SuspendLayout();
+
+        foreach (var alte in bisherige) {
+            kristallleiste.Controls.Remove(alte);
+            alte.Dispose();
+        }
+
+        foreach (var form in formen) {
+            var ansicht = new KristallAnsicht { Size = LogicalToDeviceUnits(new Size(100, 100)), Tracht = form };
+            hinweise.SetToolTip(ansicht, form.Name);
+            kristallleiste.Controls.Add(ansicht);
+        }
+
+        kristallleiste.Visible = formen.Count > 0;
+        kristallleiste.ResumeLayout();
     }
 
     private void ZeigeFoto() {

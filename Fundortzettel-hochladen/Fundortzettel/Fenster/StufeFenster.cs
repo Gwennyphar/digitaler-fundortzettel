@@ -11,7 +11,7 @@ public partial class StufeFenster : Form {
     private readonly Sammlungsspeicher speicher;
     private readonly Mineralverzeichnis verzeichnis;
     private readonly Func<bool> speichereSammlung;
-    private readonly Vorschlagsliste mineralvorschlaege, fundortvorschlaege;
+    private readonly Vorschlagsliste mineralvorschlaege, fundortvorschlaege, trachtvorschlaege;
 
     private Stufe? stufe;
     private string anfangsstand = "";
@@ -28,8 +28,9 @@ public partial class StufeFenster : Form {
         this.stufe = stufe;
         this.speichereSammlung = speichereSammlung;
 
-        mineralvorschlaege = new Vorschlagsliste(txtMinerale, GetMineralvorschlaege, UebernimmMineral);
+        mineralvorschlaege = new Vorschlagsliste(txtMinerale, GetMineralvorschlaege, name => ErsetzeLetzteAngabe(txtMinerale, name));
         fundortvorschlaege = new Vorschlagsliste(txtFundort, GetFundortvorschlaege, UebernimmFundort);
+        trachtvorschlaege = new Vorschlagsliste(txtTracht, GetTrachtvorschlaege, name => ErsetzeLetzteAngabe(txtTracht, name));
         _ = Fundstellenverzeichnis.Lade();
         Fuelle();
     }
@@ -42,6 +43,11 @@ public partial class StufeFenster : Form {
 
         // Die Nummer steht schon da, los geht es beim Mineral
         txtMinerale.Focus();
+
+        // Windows markiert den Text in Auswahlfeldern beim Öffnen, das sieht nach Bearbeitung aus
+        foreach (var auswahl in new[] { cmbHerkunft, cmbVon, cmbBestimmung }) {
+            auswahl.SelectionLength = 0;
+        }
     }
 
     // ── Felder füllen und lesen ────────────────────────────────────────────
@@ -252,10 +258,30 @@ public partial class StufeFenster : Form {
         return vorschlaege.Count == 1 && Logik.Text.Klein(vorschlaege[0].Name) == Logik.Text.Klein(anfang) ? [] : vorschlaege;
     }
 
-    private void UebernimmMineral(string name) {
-        var teile = txtMinerale.Text.Split(',');
+    /// <summary>Kristallformen, die zum Mineral passen, zuerst; dann Ausbildungen und eigene Angaben.</summary>
+    private List<Vorschlag> GetTrachtvorschlaege() {
+        var anfang = Logik.Text.Klein(txtTracht.Text.Split(',').Last());
+
+        if (anfang.Length < 2) {
+            return [];
+        }
+
+        var hauptmineral = Logik.Text.LeseMinerale(txtMinerale.Text).FirstOrDefault()?.Name ?? "";
+        var schonDa = Logik.Text.LeseListe(txtTracht.Text).Select(Logik.Text.Klein).ToHashSet();
+        var eigene = speicher.Sammlung.Stufen.SelectMany(s => s.Tracht).Select(t => new Vorschlag(t, "in deiner Sammlung"));
+
+        // Auch Wortanfänge mitten im Namen zählen: „rhomb“ findet „flaches Rhomboeder“
+        return Formen.OrdneNach(verzeichnis, hauptmineral).Select(t => new Vorschlag(t.Name, t.System)).Concat(Formen.Ausbildungen.Select(a => new Vorschlag(a, "Ausbildung"))).Concat(eigene)
+            .DistinctBy(v => Logik.Text.Klein(v.Name))
+            .Where(v => (" " + Logik.Text.Klein(v.Name).Replace('(', ' ')).Contains(" " + anfang) && !schonDa.Contains(Logik.Text.Klein(v.Name)))
+            .Take(9).ToList();
+    }
+
+    /// <summary>Ersetzt den gerade getippten Teil hinter dem letzten Komma.</summary>
+    private static void ErsetzeLetzteAngabe(TextBox feld, string name) {
+        var teile = feld.Text.Split(',');
         teile[^1] = (teile.Length > 1 ? " " : "") + name;
-        txtMinerale.Text = string.Join(",", teile);
+        feld.Text = string.Join(",", teile);
     }
 
     /// <summary>Zuerst Fundorte aus der Sammlung und von der Karte, damit jeder Ort nur in einer Schreibweise vorkommt. Ist noch Platz, folgen Gruben und Steinbrüche aus dem Verzeichnis.</summary>
@@ -408,7 +434,7 @@ public partial class StufeFenster : Form {
         }
 
         // Esc schließt zuerst die Vorschläge, dann das Fenster
-        if (keyData == Keys.Escape && !mineralvorschlaege.IstOffen && !fundortvorschlaege.IstOffen) {
+        if (keyData == Keys.Escape && !mineralvorschlaege.IstOffen && !fundortvorschlaege.IstOffen && !trachtvorschlaege.IstOffen) {
             Close();
             return true;
         }
